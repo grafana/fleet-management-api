@@ -33,6 +33,9 @@ const (
 // reflection-formatted method names, remove the leading slash and convert the remaining slash to a
 // period.
 const (
+	// CollectorServicePreviewConfigProcedure is the fully-qualified name of the CollectorService's
+	// PreviewConfig RPC.
+	CollectorServicePreviewConfigProcedure = "/collector.v2.CollectorService/PreviewConfig"
 	// CollectorServiceGetCollectorProcedure is the fully-qualified name of the CollectorService's
 	// GetCollector RPC.
 	CollectorServiceGetCollectorProcedure = "/collector.v2.CollectorService/GetCollector"
@@ -51,9 +54,15 @@ const (
 	// CollectorServiceBulkUpdateCollectorsProcedure is the fully-qualified name of the
 	// CollectorService's BulkUpdateCollectors RPC.
 	CollectorServiceBulkUpdateCollectorsProcedure = "/collector.v2.CollectorService/BulkUpdateCollectors"
+	// CollectorServiceBulkUpdateCollectorsByFilterProcedure is the fully-qualified name of the
+	// CollectorService's BulkUpdateCollectorsByFilter RPC.
+	CollectorServiceBulkUpdateCollectorsByFilterProcedure = "/collector.v2.CollectorService/BulkUpdateCollectorsByFilter"
 	// CollectorServiceBulkDeleteCollectorsProcedure is the fully-qualified name of the
 	// CollectorService's BulkDeleteCollectors RPC.
 	CollectorServiceBulkDeleteCollectorsProcedure = "/collector.v2.CollectorService/BulkDeleteCollectors"
+	// CollectorServiceBulkDeleteCollectorsByFilterProcedure is the fully-qualified name of the
+	// CollectorService's BulkDeleteCollectorsByFilter RPC.
+	CollectorServiceBulkDeleteCollectorsByFilterProcedure = "/collector.v2.CollectorService/BulkDeleteCollectorsByFilter"
 	// CollectorServiceDeleteCollectorProcedure is the fully-qualified name of the CollectorService's
 	// DeleteCollector RPC.
 	CollectorServiceDeleteCollectorProcedure = "/collector.v2.CollectorService/DeleteCollector"
@@ -64,21 +73,29 @@ const (
 
 // These variables are the protoreflect.Descriptor objects for the RPCs defined in this package.
 var (
-	collectorServiceServiceDescriptor                       = v2.File_collector_v2_collector_proto.Services().ByName("CollectorService")
-	collectorServiceGetCollectorMethodDescriptor            = collectorServiceServiceDescriptor.Methods().ByName("GetCollector")
-	collectorServiceListCollectorsMethodDescriptor          = collectorServiceServiceDescriptor.Methods().ByName("ListCollectors")
-	collectorServiceCountCollectorsMethodDescriptor         = collectorServiceServiceDescriptor.Methods().ByName("CountCollectors")
-	collectorServiceCreateCollectorMethodDescriptor         = collectorServiceServiceDescriptor.Methods().ByName("CreateCollector")
-	collectorServiceUpdateCollectorMethodDescriptor         = collectorServiceServiceDescriptor.Methods().ByName("UpdateCollector")
-	collectorServiceBulkUpdateCollectorsMethodDescriptor    = collectorServiceServiceDescriptor.Methods().ByName("BulkUpdateCollectors")
-	collectorServiceBulkDeleteCollectorsMethodDescriptor    = collectorServiceServiceDescriptor.Methods().ByName("BulkDeleteCollectors")
-	collectorServiceDeleteCollectorMethodDescriptor         = collectorServiceServiceDescriptor.Methods().ByName("DeleteCollector")
-	collectorServiceListCollectorAttributesMethodDescriptor = collectorServiceServiceDescriptor.Methods().ByName("ListCollectorAttributes")
+	collectorServiceServiceDescriptor                            = v2.File_collector_v2_collector_proto.Services().ByName("CollectorService")
+	collectorServicePreviewConfigMethodDescriptor                = collectorServiceServiceDescriptor.Methods().ByName("PreviewConfig")
+	collectorServiceGetCollectorMethodDescriptor                 = collectorServiceServiceDescriptor.Methods().ByName("GetCollector")
+	collectorServiceListCollectorsMethodDescriptor               = collectorServiceServiceDescriptor.Methods().ByName("ListCollectors")
+	collectorServiceCountCollectorsMethodDescriptor              = collectorServiceServiceDescriptor.Methods().ByName("CountCollectors")
+	collectorServiceCreateCollectorMethodDescriptor              = collectorServiceServiceDescriptor.Methods().ByName("CreateCollector")
+	collectorServiceUpdateCollectorMethodDescriptor              = collectorServiceServiceDescriptor.Methods().ByName("UpdateCollector")
+	collectorServiceBulkUpdateCollectorsMethodDescriptor         = collectorServiceServiceDescriptor.Methods().ByName("BulkUpdateCollectors")
+	collectorServiceBulkUpdateCollectorsByFilterMethodDescriptor = collectorServiceServiceDescriptor.Methods().ByName("BulkUpdateCollectorsByFilter")
+	collectorServiceBulkDeleteCollectorsMethodDescriptor         = collectorServiceServiceDescriptor.Methods().ByName("BulkDeleteCollectors")
+	collectorServiceBulkDeleteCollectorsByFilterMethodDescriptor = collectorServiceServiceDescriptor.Methods().ByName("BulkDeleteCollectorsByFilter")
+	collectorServiceDeleteCollectorMethodDescriptor              = collectorServiceServiceDescriptor.Methods().ByName("DeleteCollector")
+	collectorServiceListCollectorAttributesMethodDescriptor      = collectorServiceServiceDescriptor.Methods().ByName("ListCollectorAttributes")
 )
 
 // CollectorServiceClient is a client for the collector.v2.CollectorService service.
 type CollectorServiceClient interface {
+	// PreviewConfig returns the configuration a collector would receive, without
+	// any of the side effects of a collector check-in. It is meant for the UI.
+	PreviewConfig(context.Context, *connect.Request[v2.PreviewConfigRequest]) (*connect.Response[v2.PreviewConfigResponse], error)
 	// GetCollector returns information about the collector.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	GetCollector(context.Context, *connect.Request[v2.GetCollectorRequest]) (*connect.Response[v2.Collector], error)
 	// ListCollectors returns a paginated list of collectors with optional matcher
 	// filtering and configurable sort order.
@@ -87,13 +104,21 @@ type CollectorServiceClient interface {
 	// filter. It accepts the same filter as ListCollectors.
 	CountCollectors(context.Context, *connect.Request[v2.CountCollectorsRequest]) (*connect.Response[v2.CountCollectorsResponse], error)
 	// CreateCollector registers a new collector.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	CreateCollector(context.Context, *connect.Request[v2.CreateCollectorRequest]) (*connect.Response[v2.Collector], error)
 	// UpdateCollector updates an existing collector.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	UpdateCollector(context.Context, *connect.Request[v2.UpdateCollectorRequest]) (*connect.Response[v2.Collector], error)
 	// BulkUpdateCollectors updates multiple collectors.
 	BulkUpdateCollectors(context.Context, *connect.Request[v2.BulkUpdateCollectorsRequest]) (*connect.Response[v2.BulkUpdateCollectorsResponse], error)
+	// BulkUpdateCollectorsByFilter updates every collector matching a filter.
+	BulkUpdateCollectorsByFilter(context.Context, *connect.Request[v2.BulkUpdateCollectorsByFilterRequest]) (*connect.Response[v2.BulkUpdateCollectorsByFilterResponse], error)
 	// BulkDeleteCollectors deletes multiple collectors.
 	BulkDeleteCollectors(context.Context, *connect.Request[v2.BulkDeleteCollectorsRequest]) (*connect.Response[v2.BulkDeleteCollectorsResponse], error)
+	// BulkDeleteCollectorsByFilter deletes every collector matching a filter.
+	BulkDeleteCollectorsByFilter(context.Context, *connect.Request[v2.BulkDeleteCollectorsByFilterRequest]) (*connect.Response[v2.BulkDeleteCollectorsByFilterResponse], error)
 	// DeleteCollector deletes an existing collector.
 	DeleteCollector(context.Context, *connect.Request[v2.DeleteCollectorRequest]) (*connect.Response[v2.DeleteCollectorResponse], error)
 	// ListCollectorAttributes returns all attributes that are used for all collectors.
@@ -110,6 +135,13 @@ type CollectorServiceClient interface {
 func NewCollectorServiceClient(httpClient connect.HTTPClient, baseURL string, opts ...connect.ClientOption) CollectorServiceClient {
 	baseURL = strings.TrimRight(baseURL, "/")
 	return &collectorServiceClient{
+		previewConfig: connect.NewClient[v2.PreviewConfigRequest, v2.PreviewConfigResponse](
+			httpClient,
+			baseURL+CollectorServicePreviewConfigProcedure,
+			connect.WithSchema(collectorServicePreviewConfigMethodDescriptor),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+			connect.WithClientOptions(opts...),
+		),
 		getCollector: connect.NewClient[v2.GetCollectorRequest, v2.Collector](
 			httpClient,
 			baseURL+CollectorServiceGetCollectorProcedure,
@@ -146,10 +178,22 @@ func NewCollectorServiceClient(httpClient connect.HTTPClient, baseURL string, op
 			connect.WithSchema(collectorServiceBulkUpdateCollectorsMethodDescriptor),
 			connect.WithClientOptions(opts...),
 		),
+		bulkUpdateCollectorsByFilter: connect.NewClient[v2.BulkUpdateCollectorsByFilterRequest, v2.BulkUpdateCollectorsByFilterResponse](
+			httpClient,
+			baseURL+CollectorServiceBulkUpdateCollectorsByFilterProcedure,
+			connect.WithSchema(collectorServiceBulkUpdateCollectorsByFilterMethodDescriptor),
+			connect.WithClientOptions(opts...),
+		),
 		bulkDeleteCollectors: connect.NewClient[v2.BulkDeleteCollectorsRequest, v2.BulkDeleteCollectorsResponse](
 			httpClient,
 			baseURL+CollectorServiceBulkDeleteCollectorsProcedure,
 			connect.WithSchema(collectorServiceBulkDeleteCollectorsMethodDescriptor),
+			connect.WithClientOptions(opts...),
+		),
+		bulkDeleteCollectorsByFilter: connect.NewClient[v2.BulkDeleteCollectorsByFilterRequest, v2.BulkDeleteCollectorsByFilterResponse](
+			httpClient,
+			baseURL+CollectorServiceBulkDeleteCollectorsByFilterProcedure,
+			connect.WithSchema(collectorServiceBulkDeleteCollectorsByFilterMethodDescriptor),
 			connect.WithClientOptions(opts...),
 		),
 		deleteCollector: connect.NewClient[v2.DeleteCollectorRequest, v2.DeleteCollectorResponse](
@@ -169,15 +213,23 @@ func NewCollectorServiceClient(httpClient connect.HTTPClient, baseURL string, op
 
 // collectorServiceClient implements CollectorServiceClient.
 type collectorServiceClient struct {
-	getCollector            *connect.Client[v2.GetCollectorRequest, v2.Collector]
-	listCollectors          *connect.Client[v2.ListCollectorsRequest, v2.ListCollectorsResponse]
-	countCollectors         *connect.Client[v2.CountCollectorsRequest, v2.CountCollectorsResponse]
-	createCollector         *connect.Client[v2.CreateCollectorRequest, v2.Collector]
-	updateCollector         *connect.Client[v2.UpdateCollectorRequest, v2.Collector]
-	bulkUpdateCollectors    *connect.Client[v2.BulkUpdateCollectorsRequest, v2.BulkUpdateCollectorsResponse]
-	bulkDeleteCollectors    *connect.Client[v2.BulkDeleteCollectorsRequest, v2.BulkDeleteCollectorsResponse]
-	deleteCollector         *connect.Client[v2.DeleteCollectorRequest, v2.DeleteCollectorResponse]
-	listCollectorAttributes *connect.Client[v2.ListCollectorAttributesRequest, v2.ListCollectorAttributesResponse]
+	previewConfig                *connect.Client[v2.PreviewConfigRequest, v2.PreviewConfigResponse]
+	getCollector                 *connect.Client[v2.GetCollectorRequest, v2.Collector]
+	listCollectors               *connect.Client[v2.ListCollectorsRequest, v2.ListCollectorsResponse]
+	countCollectors              *connect.Client[v2.CountCollectorsRequest, v2.CountCollectorsResponse]
+	createCollector              *connect.Client[v2.CreateCollectorRequest, v2.Collector]
+	updateCollector              *connect.Client[v2.UpdateCollectorRequest, v2.Collector]
+	bulkUpdateCollectors         *connect.Client[v2.BulkUpdateCollectorsRequest, v2.BulkUpdateCollectorsResponse]
+	bulkUpdateCollectorsByFilter *connect.Client[v2.BulkUpdateCollectorsByFilterRequest, v2.BulkUpdateCollectorsByFilterResponse]
+	bulkDeleteCollectors         *connect.Client[v2.BulkDeleteCollectorsRequest, v2.BulkDeleteCollectorsResponse]
+	bulkDeleteCollectorsByFilter *connect.Client[v2.BulkDeleteCollectorsByFilterRequest, v2.BulkDeleteCollectorsByFilterResponse]
+	deleteCollector              *connect.Client[v2.DeleteCollectorRequest, v2.DeleteCollectorResponse]
+	listCollectorAttributes      *connect.Client[v2.ListCollectorAttributesRequest, v2.ListCollectorAttributesResponse]
+}
+
+// PreviewConfig calls collector.v2.CollectorService.PreviewConfig.
+func (c *collectorServiceClient) PreviewConfig(ctx context.Context, req *connect.Request[v2.PreviewConfigRequest]) (*connect.Response[v2.PreviewConfigResponse], error) {
+	return c.previewConfig.CallUnary(ctx, req)
 }
 
 // GetCollector calls collector.v2.CollectorService.GetCollector.
@@ -210,9 +262,19 @@ func (c *collectorServiceClient) BulkUpdateCollectors(ctx context.Context, req *
 	return c.bulkUpdateCollectors.CallUnary(ctx, req)
 }
 
+// BulkUpdateCollectorsByFilter calls collector.v2.CollectorService.BulkUpdateCollectorsByFilter.
+func (c *collectorServiceClient) BulkUpdateCollectorsByFilter(ctx context.Context, req *connect.Request[v2.BulkUpdateCollectorsByFilterRequest]) (*connect.Response[v2.BulkUpdateCollectorsByFilterResponse], error) {
+	return c.bulkUpdateCollectorsByFilter.CallUnary(ctx, req)
+}
+
 // BulkDeleteCollectors calls collector.v2.CollectorService.BulkDeleteCollectors.
 func (c *collectorServiceClient) BulkDeleteCollectors(ctx context.Context, req *connect.Request[v2.BulkDeleteCollectorsRequest]) (*connect.Response[v2.BulkDeleteCollectorsResponse], error) {
 	return c.bulkDeleteCollectors.CallUnary(ctx, req)
+}
+
+// BulkDeleteCollectorsByFilter calls collector.v2.CollectorService.BulkDeleteCollectorsByFilter.
+func (c *collectorServiceClient) BulkDeleteCollectorsByFilter(ctx context.Context, req *connect.Request[v2.BulkDeleteCollectorsByFilterRequest]) (*connect.Response[v2.BulkDeleteCollectorsByFilterResponse], error) {
+	return c.bulkDeleteCollectorsByFilter.CallUnary(ctx, req)
 }
 
 // DeleteCollector calls collector.v2.CollectorService.DeleteCollector.
@@ -227,7 +289,12 @@ func (c *collectorServiceClient) ListCollectorAttributes(ctx context.Context, re
 
 // CollectorServiceHandler is an implementation of the collector.v2.CollectorService service.
 type CollectorServiceHandler interface {
+	// PreviewConfig returns the configuration a collector would receive, without
+	// any of the side effects of a collector check-in. It is meant for the UI.
+	PreviewConfig(context.Context, *connect.Request[v2.PreviewConfigRequest]) (*connect.Response[v2.PreviewConfigResponse], error)
 	// GetCollector returns information about the collector.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	GetCollector(context.Context, *connect.Request[v2.GetCollectorRequest]) (*connect.Response[v2.Collector], error)
 	// ListCollectors returns a paginated list of collectors with optional matcher
 	// filtering and configurable sort order.
@@ -236,13 +303,21 @@ type CollectorServiceHandler interface {
 	// filter. It accepts the same filter as ListCollectors.
 	CountCollectors(context.Context, *connect.Request[v2.CountCollectorsRequest]) (*connect.Response[v2.CountCollectorsResponse], error)
 	// CreateCollector registers a new collector.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	CreateCollector(context.Context, *connect.Request[v2.CreateCollectorRequest]) (*connect.Response[v2.Collector], error)
 	// UpdateCollector updates an existing collector.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	UpdateCollector(context.Context, *connect.Request[v2.UpdateCollectorRequest]) (*connect.Response[v2.Collector], error)
 	// BulkUpdateCollectors updates multiple collectors.
 	BulkUpdateCollectors(context.Context, *connect.Request[v2.BulkUpdateCollectorsRequest]) (*connect.Response[v2.BulkUpdateCollectorsResponse], error)
+	// BulkUpdateCollectorsByFilter updates every collector matching a filter.
+	BulkUpdateCollectorsByFilter(context.Context, *connect.Request[v2.BulkUpdateCollectorsByFilterRequest]) (*connect.Response[v2.BulkUpdateCollectorsByFilterResponse], error)
 	// BulkDeleteCollectors deletes multiple collectors.
 	BulkDeleteCollectors(context.Context, *connect.Request[v2.BulkDeleteCollectorsRequest]) (*connect.Response[v2.BulkDeleteCollectorsResponse], error)
+	// BulkDeleteCollectorsByFilter deletes every collector matching a filter.
+	BulkDeleteCollectorsByFilter(context.Context, *connect.Request[v2.BulkDeleteCollectorsByFilterRequest]) (*connect.Response[v2.BulkDeleteCollectorsByFilterResponse], error)
 	// DeleteCollector deletes an existing collector.
 	DeleteCollector(context.Context, *connect.Request[v2.DeleteCollectorRequest]) (*connect.Response[v2.DeleteCollectorResponse], error)
 	// ListCollectorAttributes returns all attributes that are used for all collectors.
@@ -255,6 +330,13 @@ type CollectorServiceHandler interface {
 // By default, handlers support the Connect, gRPC, and gRPC-Web protocols with the binary Protobuf
 // and JSON codecs. They also support gzip compression.
 func NewCollectorServiceHandler(svc CollectorServiceHandler, opts ...connect.HandlerOption) (string, http.Handler) {
+	collectorServicePreviewConfigHandler := connect.NewUnaryHandler(
+		CollectorServicePreviewConfigProcedure,
+		svc.PreviewConfig,
+		connect.WithSchema(collectorServicePreviewConfigMethodDescriptor),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
+		connect.WithHandlerOptions(opts...),
+	)
 	collectorServiceGetCollectorHandler := connect.NewUnaryHandler(
 		CollectorServiceGetCollectorProcedure,
 		svc.GetCollector,
@@ -291,10 +373,22 @@ func NewCollectorServiceHandler(svc CollectorServiceHandler, opts ...connect.Han
 		connect.WithSchema(collectorServiceBulkUpdateCollectorsMethodDescriptor),
 		connect.WithHandlerOptions(opts...),
 	)
+	collectorServiceBulkUpdateCollectorsByFilterHandler := connect.NewUnaryHandler(
+		CollectorServiceBulkUpdateCollectorsByFilterProcedure,
+		svc.BulkUpdateCollectorsByFilter,
+		connect.WithSchema(collectorServiceBulkUpdateCollectorsByFilterMethodDescriptor),
+		connect.WithHandlerOptions(opts...),
+	)
 	collectorServiceBulkDeleteCollectorsHandler := connect.NewUnaryHandler(
 		CollectorServiceBulkDeleteCollectorsProcedure,
 		svc.BulkDeleteCollectors,
 		connect.WithSchema(collectorServiceBulkDeleteCollectorsMethodDescriptor),
+		connect.WithHandlerOptions(opts...),
+	)
+	collectorServiceBulkDeleteCollectorsByFilterHandler := connect.NewUnaryHandler(
+		CollectorServiceBulkDeleteCollectorsByFilterProcedure,
+		svc.BulkDeleteCollectorsByFilter,
+		connect.WithSchema(collectorServiceBulkDeleteCollectorsByFilterMethodDescriptor),
 		connect.WithHandlerOptions(opts...),
 	)
 	collectorServiceDeleteCollectorHandler := connect.NewUnaryHandler(
@@ -311,6 +405,8 @@ func NewCollectorServiceHandler(svc CollectorServiceHandler, opts ...connect.Han
 	)
 	return "/collector.v2.CollectorService/", http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		switch r.URL.Path {
+		case CollectorServicePreviewConfigProcedure:
+			collectorServicePreviewConfigHandler.ServeHTTP(w, r)
 		case CollectorServiceGetCollectorProcedure:
 			collectorServiceGetCollectorHandler.ServeHTTP(w, r)
 		case CollectorServiceListCollectorsProcedure:
@@ -323,8 +419,12 @@ func NewCollectorServiceHandler(svc CollectorServiceHandler, opts ...connect.Han
 			collectorServiceUpdateCollectorHandler.ServeHTTP(w, r)
 		case CollectorServiceBulkUpdateCollectorsProcedure:
 			collectorServiceBulkUpdateCollectorsHandler.ServeHTTP(w, r)
+		case CollectorServiceBulkUpdateCollectorsByFilterProcedure:
+			collectorServiceBulkUpdateCollectorsByFilterHandler.ServeHTTP(w, r)
 		case CollectorServiceBulkDeleteCollectorsProcedure:
 			collectorServiceBulkDeleteCollectorsHandler.ServeHTTP(w, r)
+		case CollectorServiceBulkDeleteCollectorsByFilterProcedure:
+			collectorServiceBulkDeleteCollectorsByFilterHandler.ServeHTTP(w, r)
 		case CollectorServiceDeleteCollectorProcedure:
 			collectorServiceDeleteCollectorHandler.ServeHTTP(w, r)
 		case CollectorServiceListCollectorAttributesProcedure:
@@ -337,6 +437,10 @@ func NewCollectorServiceHandler(svc CollectorServiceHandler, opts ...connect.Han
 
 // UnimplementedCollectorServiceHandler returns CodeUnimplemented from all methods.
 type UnimplementedCollectorServiceHandler struct{}
+
+func (UnimplementedCollectorServiceHandler) PreviewConfig(context.Context, *connect.Request[v2.PreviewConfigRequest]) (*connect.Response[v2.PreviewConfigResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("collector.v2.CollectorService.PreviewConfig is not implemented"))
+}
 
 func (UnimplementedCollectorServiceHandler) GetCollector(context.Context, *connect.Request[v2.GetCollectorRequest]) (*connect.Response[v2.Collector], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("collector.v2.CollectorService.GetCollector is not implemented"))
@@ -362,8 +466,16 @@ func (UnimplementedCollectorServiceHandler) BulkUpdateCollectors(context.Context
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("collector.v2.CollectorService.BulkUpdateCollectors is not implemented"))
 }
 
+func (UnimplementedCollectorServiceHandler) BulkUpdateCollectorsByFilter(context.Context, *connect.Request[v2.BulkUpdateCollectorsByFilterRequest]) (*connect.Response[v2.BulkUpdateCollectorsByFilterResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("collector.v2.CollectorService.BulkUpdateCollectorsByFilter is not implemented"))
+}
+
 func (UnimplementedCollectorServiceHandler) BulkDeleteCollectors(context.Context, *connect.Request[v2.BulkDeleteCollectorsRequest]) (*connect.Response[v2.BulkDeleteCollectorsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("collector.v2.CollectorService.BulkDeleteCollectors is not implemented"))
+}
+
+func (UnimplementedCollectorServiceHandler) BulkDeleteCollectorsByFilter(context.Context, *connect.Request[v2.BulkDeleteCollectorsByFilterRequest]) (*connect.Response[v2.BulkDeleteCollectorsByFilterResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("collector.v2.CollectorService.BulkDeleteCollectorsByFilter is not implemented"))
 }
 
 func (UnimplementedCollectorServiceHandler) DeleteCollector(context.Context, *connect.Request[v2.DeleteCollectorRequest]) (*connect.Response[v2.DeleteCollectorResponse], error) {
