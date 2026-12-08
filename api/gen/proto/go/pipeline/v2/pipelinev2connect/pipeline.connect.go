@@ -42,9 +42,12 @@ const (
 	// PipelineServiceListPipelinesProcedure is the fully-qualified name of the PipelineService's
 	// ListPipelines RPC.
 	PipelineServiceListPipelinesProcedure = "/pipeline.v2.PipelineService/ListPipelines"
-	// PipelineServiceCreateAlloyPipelinesProcedure is the fully-qualified name of the PipelineService's
-	// CreateAlloyPipelines RPC.
-	PipelineServiceCreateAlloyPipelinesProcedure = "/pipeline.v2.PipelineService/CreateAlloyPipelines"
+	// PipelineServiceCountPipelinesProcedure is the fully-qualified name of the PipelineService's
+	// CountPipelines RPC.
+	PipelineServiceCountPipelinesProcedure = "/pipeline.v2.PipelineService/CountPipelines"
+	// PipelineServiceGetMatchingPipelinesProcedure is the fully-qualified name of the PipelineService's
+	// GetMatchingPipelines RPC.
+	PipelineServiceGetMatchingPipelinesProcedure = "/pipeline.v2.PipelineService/GetMatchingPipelines"
 	// PipelineServiceCreatePipelineProcedure is the fully-qualified name of the PipelineService's
 	// CreatePipeline RPC.
 	PipelineServiceCreatePipelineProcedure = "/pipeline.v2.PipelineService/CreatePipeline"
@@ -60,6 +63,9 @@ const (
 	// PipelineServiceBulkDeletePipelinesProcedure is the fully-qualified name of the PipelineService's
 	// BulkDeletePipelines RPC.
 	PipelineServiceBulkDeletePipelinesProcedure = "/pipeline.v2.PipelineService/BulkDeletePipelines"
+	// PipelineServiceBulkDeletePipelinesByFilterProcedure is the fully-qualified name of the
+	// PipelineService's BulkDeletePipelinesByFilter RPC.
+	PipelineServiceBulkDeletePipelinesByFilterProcedure = "/pipeline.v2.PipelineService/BulkDeletePipelinesByFilter"
 	// PipelineServiceListPipelinesRevisionsProcedure is the fully-qualified name of the
 	// PipelineService's ListPipelinesRevisions RPC.
 	PipelineServiceListPipelinesRevisionsProcedure = "/pipeline.v2.PipelineService/ListPipelinesRevisions"
@@ -76,49 +82,69 @@ const (
 
 // These variables are the protoreflect.Descriptor objects for the RPCs defined in this package.
 var (
-	pipelineServiceServiceDescriptor                      = v2.File_pipeline_v2_pipeline_proto.Services().ByName("PipelineService")
-	pipelineServiceGetPipelineMethodDescriptor            = pipelineServiceServiceDescriptor.Methods().ByName("GetPipeline")
-	pipelineServiceGetPipelineIDMethodDescriptor          = pipelineServiceServiceDescriptor.Methods().ByName("GetPipelineID")
-	pipelineServiceListPipelinesMethodDescriptor          = pipelineServiceServiceDescriptor.Methods().ByName("ListPipelines")
-	pipelineServiceCreateAlloyPipelinesMethodDescriptor   = pipelineServiceServiceDescriptor.Methods().ByName("CreateAlloyPipelines")
-	pipelineServiceCreatePipelineMethodDescriptor         = pipelineServiceServiceDescriptor.Methods().ByName("CreatePipeline")
-	pipelineServiceUpdatePipelineMethodDescriptor         = pipelineServiceServiceDescriptor.Methods().ByName("UpdatePipeline")
-	pipelineServiceUpsertPipelineMethodDescriptor         = pipelineServiceServiceDescriptor.Methods().ByName("UpsertPipeline")
-	pipelineServiceDeletePipelineMethodDescriptor         = pipelineServiceServiceDescriptor.Methods().ByName("DeletePipeline")
-	pipelineServiceBulkDeletePipelinesMethodDescriptor    = pipelineServiceServiceDescriptor.Methods().ByName("BulkDeletePipelines")
-	pipelineServiceListPipelinesRevisionsMethodDescriptor = pipelineServiceServiceDescriptor.Methods().ByName("ListPipelinesRevisions")
-	pipelineServiceListPipelineRevisionsMethodDescriptor  = pipelineServiceServiceDescriptor.Methods().ByName("ListPipelineRevisions")
-	pipelineServiceGetPipelineRevisionMethodDescriptor    = pipelineServiceServiceDescriptor.Methods().ByName("GetPipelineRevision")
-	pipelineServiceSyncPipelinesMethodDescriptor          = pipelineServiceServiceDescriptor.Methods().ByName("SyncPipelines")
+	pipelineServiceServiceDescriptor                           = v2.File_pipeline_v2_pipeline_proto.Services().ByName("PipelineService")
+	pipelineServiceGetPipelineMethodDescriptor                 = pipelineServiceServiceDescriptor.Methods().ByName("GetPipeline")
+	pipelineServiceGetPipelineIDMethodDescriptor               = pipelineServiceServiceDescriptor.Methods().ByName("GetPipelineID")
+	pipelineServiceListPipelinesMethodDescriptor               = pipelineServiceServiceDescriptor.Methods().ByName("ListPipelines")
+	pipelineServiceCountPipelinesMethodDescriptor              = pipelineServiceServiceDescriptor.Methods().ByName("CountPipelines")
+	pipelineServiceGetMatchingPipelinesMethodDescriptor        = pipelineServiceServiceDescriptor.Methods().ByName("GetMatchingPipelines")
+	pipelineServiceCreatePipelineMethodDescriptor              = pipelineServiceServiceDescriptor.Methods().ByName("CreatePipeline")
+	pipelineServiceUpdatePipelineMethodDescriptor              = pipelineServiceServiceDescriptor.Methods().ByName("UpdatePipeline")
+	pipelineServiceUpsertPipelineMethodDescriptor              = pipelineServiceServiceDescriptor.Methods().ByName("UpsertPipeline")
+	pipelineServiceDeletePipelineMethodDescriptor              = pipelineServiceServiceDescriptor.Methods().ByName("DeletePipeline")
+	pipelineServiceBulkDeletePipelinesMethodDescriptor         = pipelineServiceServiceDescriptor.Methods().ByName("BulkDeletePipelines")
+	pipelineServiceBulkDeletePipelinesByFilterMethodDescriptor = pipelineServiceServiceDescriptor.Methods().ByName("BulkDeletePipelinesByFilter")
+	pipelineServiceListPipelinesRevisionsMethodDescriptor      = pipelineServiceServiceDescriptor.Methods().ByName("ListPipelinesRevisions")
+	pipelineServiceListPipelineRevisionsMethodDescriptor       = pipelineServiceServiceDescriptor.Methods().ByName("ListPipelineRevisions")
+	pipelineServiceGetPipelineRevisionMethodDescriptor         = pipelineServiceServiceDescriptor.Methods().ByName("GetPipelineRevision")
+	pipelineServiceSyncPipelinesMethodDescriptor               = pipelineServiceServiceDescriptor.Methods().ByName("SyncPipelines")
 )
 
 // PipelineServiceClient is a client for the pipeline.v2.PipelineService service.
 type PipelineServiceClient interface {
 	// GetPipeline returns a pipeline by name.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	GetPipeline(context.Context, *connect.Request[v2.GetPipelineRequest]) (*connect.Response[v2.Pipeline], error)
 	// GetPipelineID returns a pipeline ID by name.
 	GetPipelineID(context.Context, *connect.Request[v2.GetPipelineIDRequest]) (*connect.Response[v2.GetPipelineIDResponse], error)
 	// ListPipelines returns a paginated list of pipelines.
 	ListPipelines(context.Context, *connect.Request[v2.ListPipelinesRequest]) (*connect.Response[v2.ListPipelinesResponse], error)
-	// CreateAlloyPipelines creates initial alloy pipelines.
-	CreateAlloyPipelines(context.Context, *connect.Request[v2.CreateAlloyPipelinesRequest]) (*connect.Response[v2.CreateAlloyPipelinesResponse], error)
+	// CountPipelines returns the total number of pipelines matching the given
+	// filter. It accepts the same filter as ListPipelines.
+	CountPipelines(context.Context, *connect.Request[v2.CountPipelinesRequest]) (*connect.Response[v2.CountPipelinesResponse], error)
+	// GetMatchingPipelines returns the full pipelines whose matchers match the supplied attributes.
+	GetMatchingPipelines(context.Context, *connect.Request[v2.GetMatchingPipelinesRequest]) (*connect.Response[v2.GetMatchingPipelinesResponse], error)
 	// CreatePipeline creates a new pipeline and returns it.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	CreatePipeline(context.Context, *connect.Request[v2.CreatePipelineRequest]) (*connect.Response[v2.Pipeline], error)
-	// UpdatePipeline updates an existing pipeline and returns it.
+	// UpdatePipeline updates an existing pipeline and returns it. It fails with FAILED_PRECONDITION
+	// while the pipeline has a running rollout.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	UpdatePipeline(context.Context, *connect.Request[v2.UpdatePipelineRequest]) (*connect.Response[v2.Pipeline], error)
-	// UpsertPipeline creates a new pipeline or updates an existing one and returns it.
+	// UpsertPipeline creates a new pipeline or updates an existing one and returns it. It fails
+	// with FAILED_PRECONDITION when it would change a pipeline that has a running rollout.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	UpsertPipeline(context.Context, *connect.Request[v2.UpsertPipelineRequest]) (*connect.Response[v2.Pipeline], error)
-	// DeletePipeline deletes a pipeline by name.
+	// DeletePipeline deletes a pipeline by name. Its rollouts are deleted with it, including a
+	// running one.
 	DeletePipeline(context.Context, *connect.Request[v2.DeletePipelineRequest]) (*connect.Response[v2.DeletePipelineResponse], error)
 	// BulkDeletePipelines deletes multiple pipelines by their IDs.
 	BulkDeletePipelines(context.Context, *connect.Request[v2.BulkDeletePipelinesRequest]) (*connect.Response[v2.BulkDeletePipelinesResponse], error)
-	// ListPipelinesRevisions returns all pipeline revisions.
-	ListPipelinesRevisions(context.Context, *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error)
-	// ListPipelineRevisions returns all pipeline revisions for a pipeline.
-	ListPipelineRevisions(context.Context, *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error)
+	// BulkDeletePipelinesByFilter deletes every pipeline matching a filter.
+	BulkDeletePipelinesByFilter(context.Context, *connect.Request[v2.BulkDeletePipelinesByFilterRequest]) (*connect.Response[v2.BulkDeletePipelinesByFilterResponse], error)
+	// ListPipelinesRevisions returns a paginated list of pipeline revisions across all pipelines.
+	ListPipelinesRevisions(context.Context, *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.ListPipelinesRevisionsResponse], error)
+	// ListPipelineRevisions returns a paginated list of revisions for a pipeline.
+	ListPipelineRevisions(context.Context, *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.ListPipelineRevisionsResponse], error)
 	// GetPipelineRevision returns a single pipeline revision.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
 	GetPipelineRevision(context.Context, *connect.Request[v2.GetPipelineRevisionRequest]) (*connect.Response[v2.PipelineRevision], error)
-	// SyncPipelines syncs pipelines from a source.
+	// SyncPipelines syncs pipelines from a source. It fails with FAILED_PRECONDITION, and syncs
+	// nothing, when it would change a pipeline that has a running rollout.
 	SyncPipelines(context.Context, *connect.Request[v2.SyncPipelinesRequest]) (*connect.Response[v2.SyncPipelinesResponse], error)
 }
 
@@ -150,10 +176,17 @@ func NewPipelineServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(pipelineServiceListPipelinesMethodDescriptor),
 			connect.WithClientOptions(opts...),
 		),
-		createAlloyPipelines: connect.NewClient[v2.CreateAlloyPipelinesRequest, v2.CreateAlloyPipelinesResponse](
+		countPipelines: connect.NewClient[v2.CountPipelinesRequest, v2.CountPipelinesResponse](
 			httpClient,
-			baseURL+PipelineServiceCreateAlloyPipelinesProcedure,
-			connect.WithSchema(pipelineServiceCreateAlloyPipelinesMethodDescriptor),
+			baseURL+PipelineServiceCountPipelinesProcedure,
+			connect.WithSchema(pipelineServiceCountPipelinesMethodDescriptor),
+			connect.WithClientOptions(opts...),
+		),
+		getMatchingPipelines: connect.NewClient[v2.GetMatchingPipelinesRequest, v2.GetMatchingPipelinesResponse](
+			httpClient,
+			baseURL+PipelineServiceGetMatchingPipelinesProcedure,
+			connect.WithSchema(pipelineServiceGetMatchingPipelinesMethodDescriptor),
+			connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 			connect.WithClientOptions(opts...),
 		),
 		createPipeline: connect.NewClient[v2.CreatePipelineRequest, v2.Pipeline](
@@ -186,13 +219,19 @@ func NewPipelineServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 			connect.WithSchema(pipelineServiceBulkDeletePipelinesMethodDescriptor),
 			connect.WithClientOptions(opts...),
 		),
-		listPipelinesRevisions: connect.NewClient[v2.ListPipelinesRevisionsRequest, v2.PipelineRevisions](
+		bulkDeletePipelinesByFilter: connect.NewClient[v2.BulkDeletePipelinesByFilterRequest, v2.BulkDeletePipelinesByFilterResponse](
+			httpClient,
+			baseURL+PipelineServiceBulkDeletePipelinesByFilterProcedure,
+			connect.WithSchema(pipelineServiceBulkDeletePipelinesByFilterMethodDescriptor),
+			connect.WithClientOptions(opts...),
+		),
+		listPipelinesRevisions: connect.NewClient[v2.ListPipelinesRevisionsRequest, v2.ListPipelinesRevisionsResponse](
 			httpClient,
 			baseURL+PipelineServiceListPipelinesRevisionsProcedure,
 			connect.WithSchema(pipelineServiceListPipelinesRevisionsMethodDescriptor),
 			connect.WithClientOptions(opts...),
 		),
-		listPipelineRevisions: connect.NewClient[v2.ListPipelineRevisionsRequest, v2.PipelineRevisions](
+		listPipelineRevisions: connect.NewClient[v2.ListPipelineRevisionsRequest, v2.ListPipelineRevisionsResponse](
 			httpClient,
 			baseURL+PipelineServiceListPipelineRevisionsProcedure,
 			connect.WithSchema(pipelineServiceListPipelineRevisionsMethodDescriptor),
@@ -215,19 +254,21 @@ func NewPipelineServiceClient(httpClient connect.HTTPClient, baseURL string, opt
 
 // pipelineServiceClient implements PipelineServiceClient.
 type pipelineServiceClient struct {
-	getPipeline            *connect.Client[v2.GetPipelineRequest, v2.Pipeline]
-	getPipelineID          *connect.Client[v2.GetPipelineIDRequest, v2.GetPipelineIDResponse]
-	listPipelines          *connect.Client[v2.ListPipelinesRequest, v2.ListPipelinesResponse]
-	createAlloyPipelines   *connect.Client[v2.CreateAlloyPipelinesRequest, v2.CreateAlloyPipelinesResponse]
-	createPipeline         *connect.Client[v2.CreatePipelineRequest, v2.Pipeline]
-	updatePipeline         *connect.Client[v2.UpdatePipelineRequest, v2.Pipeline]
-	upsertPipeline         *connect.Client[v2.UpsertPipelineRequest, v2.Pipeline]
-	deletePipeline         *connect.Client[v2.DeletePipelineRequest, v2.DeletePipelineResponse]
-	bulkDeletePipelines    *connect.Client[v2.BulkDeletePipelinesRequest, v2.BulkDeletePipelinesResponse]
-	listPipelinesRevisions *connect.Client[v2.ListPipelinesRevisionsRequest, v2.PipelineRevisions]
-	listPipelineRevisions  *connect.Client[v2.ListPipelineRevisionsRequest, v2.PipelineRevisions]
-	getPipelineRevision    *connect.Client[v2.GetPipelineRevisionRequest, v2.PipelineRevision]
-	syncPipelines          *connect.Client[v2.SyncPipelinesRequest, v2.SyncPipelinesResponse]
+	getPipeline                 *connect.Client[v2.GetPipelineRequest, v2.Pipeline]
+	getPipelineID               *connect.Client[v2.GetPipelineIDRequest, v2.GetPipelineIDResponse]
+	listPipelines               *connect.Client[v2.ListPipelinesRequest, v2.ListPipelinesResponse]
+	countPipelines              *connect.Client[v2.CountPipelinesRequest, v2.CountPipelinesResponse]
+	getMatchingPipelines        *connect.Client[v2.GetMatchingPipelinesRequest, v2.GetMatchingPipelinesResponse]
+	createPipeline              *connect.Client[v2.CreatePipelineRequest, v2.Pipeline]
+	updatePipeline              *connect.Client[v2.UpdatePipelineRequest, v2.Pipeline]
+	upsertPipeline              *connect.Client[v2.UpsertPipelineRequest, v2.Pipeline]
+	deletePipeline              *connect.Client[v2.DeletePipelineRequest, v2.DeletePipelineResponse]
+	bulkDeletePipelines         *connect.Client[v2.BulkDeletePipelinesRequest, v2.BulkDeletePipelinesResponse]
+	bulkDeletePipelinesByFilter *connect.Client[v2.BulkDeletePipelinesByFilterRequest, v2.BulkDeletePipelinesByFilterResponse]
+	listPipelinesRevisions      *connect.Client[v2.ListPipelinesRevisionsRequest, v2.ListPipelinesRevisionsResponse]
+	listPipelineRevisions       *connect.Client[v2.ListPipelineRevisionsRequest, v2.ListPipelineRevisionsResponse]
+	getPipelineRevision         *connect.Client[v2.GetPipelineRevisionRequest, v2.PipelineRevision]
+	syncPipelines               *connect.Client[v2.SyncPipelinesRequest, v2.SyncPipelinesResponse]
 }
 
 // GetPipeline calls pipeline.v2.PipelineService.GetPipeline.
@@ -245,9 +286,14 @@ func (c *pipelineServiceClient) ListPipelines(ctx context.Context, req *connect.
 	return c.listPipelines.CallUnary(ctx, req)
 }
 
-// CreateAlloyPipelines calls pipeline.v2.PipelineService.CreateAlloyPipelines.
-func (c *pipelineServiceClient) CreateAlloyPipelines(ctx context.Context, req *connect.Request[v2.CreateAlloyPipelinesRequest]) (*connect.Response[v2.CreateAlloyPipelinesResponse], error) {
-	return c.createAlloyPipelines.CallUnary(ctx, req)
+// CountPipelines calls pipeline.v2.PipelineService.CountPipelines.
+func (c *pipelineServiceClient) CountPipelines(ctx context.Context, req *connect.Request[v2.CountPipelinesRequest]) (*connect.Response[v2.CountPipelinesResponse], error) {
+	return c.countPipelines.CallUnary(ctx, req)
+}
+
+// GetMatchingPipelines calls pipeline.v2.PipelineService.GetMatchingPipelines.
+func (c *pipelineServiceClient) GetMatchingPipelines(ctx context.Context, req *connect.Request[v2.GetMatchingPipelinesRequest]) (*connect.Response[v2.GetMatchingPipelinesResponse], error) {
+	return c.getMatchingPipelines.CallUnary(ctx, req)
 }
 
 // CreatePipeline calls pipeline.v2.PipelineService.CreatePipeline.
@@ -275,13 +321,18 @@ func (c *pipelineServiceClient) BulkDeletePipelines(ctx context.Context, req *co
 	return c.bulkDeletePipelines.CallUnary(ctx, req)
 }
 
+// BulkDeletePipelinesByFilter calls pipeline.v2.PipelineService.BulkDeletePipelinesByFilter.
+func (c *pipelineServiceClient) BulkDeletePipelinesByFilter(ctx context.Context, req *connect.Request[v2.BulkDeletePipelinesByFilterRequest]) (*connect.Response[v2.BulkDeletePipelinesByFilterResponse], error) {
+	return c.bulkDeletePipelinesByFilter.CallUnary(ctx, req)
+}
+
 // ListPipelinesRevisions calls pipeline.v2.PipelineService.ListPipelinesRevisions.
-func (c *pipelineServiceClient) ListPipelinesRevisions(ctx context.Context, req *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error) {
+func (c *pipelineServiceClient) ListPipelinesRevisions(ctx context.Context, req *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.ListPipelinesRevisionsResponse], error) {
 	return c.listPipelinesRevisions.CallUnary(ctx, req)
 }
 
 // ListPipelineRevisions calls pipeline.v2.PipelineService.ListPipelineRevisions.
-func (c *pipelineServiceClient) ListPipelineRevisions(ctx context.Context, req *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error) {
+func (c *pipelineServiceClient) ListPipelineRevisions(ctx context.Context, req *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.ListPipelineRevisionsResponse], error) {
 	return c.listPipelineRevisions.CallUnary(ctx, req)
 }
 
@@ -298,30 +349,48 @@ func (c *pipelineServiceClient) SyncPipelines(ctx context.Context, req *connect.
 // PipelineServiceHandler is an implementation of the pipeline.v2.PipelineService service.
 type PipelineServiceHandler interface {
 	// GetPipeline returns a pipeline by name.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	GetPipeline(context.Context, *connect.Request[v2.GetPipelineRequest]) (*connect.Response[v2.Pipeline], error)
 	// GetPipelineID returns a pipeline ID by name.
 	GetPipelineID(context.Context, *connect.Request[v2.GetPipelineIDRequest]) (*connect.Response[v2.GetPipelineIDResponse], error)
 	// ListPipelines returns a paginated list of pipelines.
 	ListPipelines(context.Context, *connect.Request[v2.ListPipelinesRequest]) (*connect.Response[v2.ListPipelinesResponse], error)
-	// CreateAlloyPipelines creates initial alloy pipelines.
-	CreateAlloyPipelines(context.Context, *connect.Request[v2.CreateAlloyPipelinesRequest]) (*connect.Response[v2.CreateAlloyPipelinesResponse], error)
+	// CountPipelines returns the total number of pipelines matching the given
+	// filter. It accepts the same filter as ListPipelines.
+	CountPipelines(context.Context, *connect.Request[v2.CountPipelinesRequest]) (*connect.Response[v2.CountPipelinesResponse], error)
+	// GetMatchingPipelines returns the full pipelines whose matchers match the supplied attributes.
+	GetMatchingPipelines(context.Context, *connect.Request[v2.GetMatchingPipelinesRequest]) (*connect.Response[v2.GetMatchingPipelinesResponse], error)
 	// CreatePipeline creates a new pipeline and returns it.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	CreatePipeline(context.Context, *connect.Request[v2.CreatePipelineRequest]) (*connect.Response[v2.Pipeline], error)
-	// UpdatePipeline updates an existing pipeline and returns it.
+	// UpdatePipeline updates an existing pipeline and returns it. It fails with FAILED_PRECONDITION
+	// while the pipeline has a running rollout.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	UpdatePipeline(context.Context, *connect.Request[v2.UpdatePipelineRequest]) (*connect.Response[v2.Pipeline], error)
-	// UpsertPipeline creates a new pipeline or updates an existing one and returns it.
+	// UpsertPipeline creates a new pipeline or updates an existing one and returns it. It fails
+	// with FAILED_PRECONDITION when it would change a pipeline that has a running rollout.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+	// buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
 	UpsertPipeline(context.Context, *connect.Request[v2.UpsertPipelineRequest]) (*connect.Response[v2.Pipeline], error)
-	// DeletePipeline deletes a pipeline by name.
+	// DeletePipeline deletes a pipeline by name. Its rollouts are deleted with it, including a
+	// running one.
 	DeletePipeline(context.Context, *connect.Request[v2.DeletePipelineRequest]) (*connect.Response[v2.DeletePipelineResponse], error)
 	// BulkDeletePipelines deletes multiple pipelines by their IDs.
 	BulkDeletePipelines(context.Context, *connect.Request[v2.BulkDeletePipelinesRequest]) (*connect.Response[v2.BulkDeletePipelinesResponse], error)
-	// ListPipelinesRevisions returns all pipeline revisions.
-	ListPipelinesRevisions(context.Context, *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error)
-	// ListPipelineRevisions returns all pipeline revisions for a pipeline.
-	ListPipelineRevisions(context.Context, *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error)
+	// BulkDeletePipelinesByFilter deletes every pipeline matching a filter.
+	BulkDeletePipelinesByFilter(context.Context, *connect.Request[v2.BulkDeletePipelinesByFilterRequest]) (*connect.Response[v2.BulkDeletePipelinesByFilterResponse], error)
+	// ListPipelinesRevisions returns a paginated list of pipeline revisions across all pipelines.
+	ListPipelinesRevisions(context.Context, *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.ListPipelinesRevisionsResponse], error)
+	// ListPipelineRevisions returns a paginated list of revisions for a pipeline.
+	ListPipelineRevisions(context.Context, *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.ListPipelineRevisionsResponse], error)
 	// GetPipelineRevision returns a single pipeline revision.
+	// buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
 	GetPipelineRevision(context.Context, *connect.Request[v2.GetPipelineRevisionRequest]) (*connect.Response[v2.PipelineRevision], error)
-	// SyncPipelines syncs pipelines from a source.
+	// SyncPipelines syncs pipelines from a source. It fails with FAILED_PRECONDITION, and syncs
+	// nothing, when it would change a pipeline that has a running rollout.
 	SyncPipelines(context.Context, *connect.Request[v2.SyncPipelinesRequest]) (*connect.Response[v2.SyncPipelinesResponse], error)
 }
 
@@ -349,10 +418,17 @@ func NewPipelineServiceHandler(svc PipelineServiceHandler, opts ...connect.Handl
 		connect.WithSchema(pipelineServiceListPipelinesMethodDescriptor),
 		connect.WithHandlerOptions(opts...),
 	)
-	pipelineServiceCreateAlloyPipelinesHandler := connect.NewUnaryHandler(
-		PipelineServiceCreateAlloyPipelinesProcedure,
-		svc.CreateAlloyPipelines,
-		connect.WithSchema(pipelineServiceCreateAlloyPipelinesMethodDescriptor),
+	pipelineServiceCountPipelinesHandler := connect.NewUnaryHandler(
+		PipelineServiceCountPipelinesProcedure,
+		svc.CountPipelines,
+		connect.WithSchema(pipelineServiceCountPipelinesMethodDescriptor),
+		connect.WithHandlerOptions(opts...),
+	)
+	pipelineServiceGetMatchingPipelinesHandler := connect.NewUnaryHandler(
+		PipelineServiceGetMatchingPipelinesProcedure,
+		svc.GetMatchingPipelines,
+		connect.WithSchema(pipelineServiceGetMatchingPipelinesMethodDescriptor),
+		connect.WithIdempotency(connect.IdempotencyNoSideEffects),
 		connect.WithHandlerOptions(opts...),
 	)
 	pipelineServiceCreatePipelineHandler := connect.NewUnaryHandler(
@@ -383,6 +459,12 @@ func NewPipelineServiceHandler(svc PipelineServiceHandler, opts ...connect.Handl
 		PipelineServiceBulkDeletePipelinesProcedure,
 		svc.BulkDeletePipelines,
 		connect.WithSchema(pipelineServiceBulkDeletePipelinesMethodDescriptor),
+		connect.WithHandlerOptions(opts...),
+	)
+	pipelineServiceBulkDeletePipelinesByFilterHandler := connect.NewUnaryHandler(
+		PipelineServiceBulkDeletePipelinesByFilterProcedure,
+		svc.BulkDeletePipelinesByFilter,
+		connect.WithSchema(pipelineServiceBulkDeletePipelinesByFilterMethodDescriptor),
 		connect.WithHandlerOptions(opts...),
 	)
 	pipelineServiceListPipelinesRevisionsHandler := connect.NewUnaryHandler(
@@ -417,8 +499,10 @@ func NewPipelineServiceHandler(svc PipelineServiceHandler, opts ...connect.Handl
 			pipelineServiceGetPipelineIDHandler.ServeHTTP(w, r)
 		case PipelineServiceListPipelinesProcedure:
 			pipelineServiceListPipelinesHandler.ServeHTTP(w, r)
-		case PipelineServiceCreateAlloyPipelinesProcedure:
-			pipelineServiceCreateAlloyPipelinesHandler.ServeHTTP(w, r)
+		case PipelineServiceCountPipelinesProcedure:
+			pipelineServiceCountPipelinesHandler.ServeHTTP(w, r)
+		case PipelineServiceGetMatchingPipelinesProcedure:
+			pipelineServiceGetMatchingPipelinesHandler.ServeHTTP(w, r)
 		case PipelineServiceCreatePipelineProcedure:
 			pipelineServiceCreatePipelineHandler.ServeHTTP(w, r)
 		case PipelineServiceUpdatePipelineProcedure:
@@ -429,6 +513,8 @@ func NewPipelineServiceHandler(svc PipelineServiceHandler, opts ...connect.Handl
 			pipelineServiceDeletePipelineHandler.ServeHTTP(w, r)
 		case PipelineServiceBulkDeletePipelinesProcedure:
 			pipelineServiceBulkDeletePipelinesHandler.ServeHTTP(w, r)
+		case PipelineServiceBulkDeletePipelinesByFilterProcedure:
+			pipelineServiceBulkDeletePipelinesByFilterHandler.ServeHTTP(w, r)
 		case PipelineServiceListPipelinesRevisionsProcedure:
 			pipelineServiceListPipelinesRevisionsHandler.ServeHTTP(w, r)
 		case PipelineServiceListPipelineRevisionsProcedure:
@@ -458,8 +544,12 @@ func (UnimplementedPipelineServiceHandler) ListPipelines(context.Context, *conne
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.ListPipelines is not implemented"))
 }
 
-func (UnimplementedPipelineServiceHandler) CreateAlloyPipelines(context.Context, *connect.Request[v2.CreateAlloyPipelinesRequest]) (*connect.Response[v2.CreateAlloyPipelinesResponse], error) {
-	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.CreateAlloyPipelines is not implemented"))
+func (UnimplementedPipelineServiceHandler) CountPipelines(context.Context, *connect.Request[v2.CountPipelinesRequest]) (*connect.Response[v2.CountPipelinesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.CountPipelines is not implemented"))
+}
+
+func (UnimplementedPipelineServiceHandler) GetMatchingPipelines(context.Context, *connect.Request[v2.GetMatchingPipelinesRequest]) (*connect.Response[v2.GetMatchingPipelinesResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.GetMatchingPipelines is not implemented"))
 }
 
 func (UnimplementedPipelineServiceHandler) CreatePipeline(context.Context, *connect.Request[v2.CreatePipelineRequest]) (*connect.Response[v2.Pipeline], error) {
@@ -482,11 +572,15 @@ func (UnimplementedPipelineServiceHandler) BulkDeletePipelines(context.Context, 
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.BulkDeletePipelines is not implemented"))
 }
 
-func (UnimplementedPipelineServiceHandler) ListPipelinesRevisions(context.Context, *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error) {
+func (UnimplementedPipelineServiceHandler) BulkDeletePipelinesByFilter(context.Context, *connect.Request[v2.BulkDeletePipelinesByFilterRequest]) (*connect.Response[v2.BulkDeletePipelinesByFilterResponse], error) {
+	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.BulkDeletePipelinesByFilter is not implemented"))
+}
+
+func (UnimplementedPipelineServiceHandler) ListPipelinesRevisions(context.Context, *connect.Request[v2.ListPipelinesRevisionsRequest]) (*connect.Response[v2.ListPipelinesRevisionsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.ListPipelinesRevisions is not implemented"))
 }
 
-func (UnimplementedPipelineServiceHandler) ListPipelineRevisions(context.Context, *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.PipelineRevisions], error) {
+func (UnimplementedPipelineServiceHandler) ListPipelineRevisions(context.Context, *connect.Request[v2.ListPipelineRevisionsRequest]) (*connect.Response[v2.ListPipelineRevisionsResponse], error) {
 	return nil, connect.NewError(connect.CodeUnimplemented, errors.New("pipeline.v2.PipelineService.ListPipelineRevisions is not implemented"))
 }
 

@@ -16,17 +16,47 @@ message RemoteConfigStatus {
 
 enum RemoteConfigStatuses {
     // The value of status field is not set.
+    // buf:lint:ignore ENUM_VALUE_PREFIX
+    // buf:lint:ignore ENUM_VALUE_UPPER_SNAKE_CASE
+    // buf:lint:ignore ENUM_ZERO_VALUE_SUFFIX
     RemoteConfigStatuses_UNSET = 0;
 
     // Remote config was successfully applied by the Collector.
+    // buf:lint:ignore ENUM_VALUE_PREFIX
+    // buf:lint:ignore ENUM_VALUE_UPPER_SNAKE_CASE
     RemoteConfigStatuses_APPLIED = 1;
 
     // Collector is currently applying the remote config that it received earlier.
+    // buf:lint:ignore ENUM_VALUE_PREFIX
+    // buf:lint:ignore ENUM_VALUE_UPPER_SNAKE_CASE
     RemoteConfigStatuses_APPLYING = 2;
 
     // Collector tried to apply the config received earlier, but it failed.
     // See error_message for more details.
+    // buf:lint:ignore ENUM_VALUE_PREFIX
+    // buf:lint:ignore ENUM_VALUE_UPPER_SNAKE_CASE
     RemoteConfigStatuses_FAILED = 3;
+}
+
+// PreviewConfigRequest is the request message to preview a collector's
+// configuration.
+message PreviewConfigRequest {
+  // (required) The ID of the collector to preview the configuration for.
+  string id = 1 [(buf.validate.field).cel = {
+    id: "preview_config_request.id.empty",
+    message: "id is empty",
+    expression: "this.size() > 0"
+  }];
+}
+
+// PreviewConfigResponse is the response message that contains the previewed
+// configuration of a collector.
+message PreviewConfigResponse {
+  // The full configuration the collector would receive.
+  string content = 1;
+
+  // hash is the hash of the configuration content.
+  string hash = 2;
 }
 
 // GetCollectorRequest is the request to retrieve a collector's information. This will
@@ -74,6 +104,10 @@ message Collector {
     max_pairs: 100,
     keys: {string: {max_len: 100}},
     values: {string: {max_len: 150}}
+  }, (buf.validate.field).cel = {
+    id: "collector.remote_attributes.key.empty",
+    message: "attribute key cannot be empty",
+    expression: "this.all(k, k != '')"
   }];
 
   // The timestamp that the collector was created in the Fleet Management service.
@@ -301,14 +335,62 @@ message BulkUpdateCollectorsRequest {
   }];
 }
 
+// BulkUpdateCollectorsByFilterRequest is a request to atomically apply remote_attributes operations to
+// every Collector matching a filter. CountCollectors with the same filter previews the count. Matches
+// are selected before the update runs: Collectors removed meanwhile are skipped, and ones changed
+// meanwhile are still updated.
+message BulkUpdateCollectorsByFilterRequest {
+  // When adding a field to ListCollectorsFilter, update this rule as well.
+  option (buf.validate.message).cel = {
+    id: "bulk_update_collectors_by_filter_request.filter.empty",
+    message: "filter must set at least one of matchers, statuses, id, collector_type, or activity_states",
+    expression: "has(this.filter) && (this.filter.matchers.size() > 0 || this.filter.statuses.size() > 0 || this.filter.id != '' || this.filter.collector_type != 0 || this.filter.activity_states.size() > 0)"
+  };
+
+  // (required) Collectors matching this filter are updated. At least one field must be non-empty.
+  ListCollectorsFilter filter = 1;
+
+  // (required) The operations to apply to the Collectors. They are applied in the order they are provided.
+  repeated Operation ops = 2 [(buf.validate.field).cel = {
+    id: "bulk_update_collectors_by_filter_request.ops.empty",
+    message: "must provide at least one operation",
+    expression: "this.size() > 0"
+  }];
+
+  // (optional) Matching IDs to leave untouched.
+  repeated string exclude_ids = 3 [(buf.validate.field).cel = {
+    id: "bulk_update_collectors_by_filter_request.exclude_ids.unique",
+    message: "duplicate exclude_ids provided",
+    expression: "this.unique()"
+  }];
+
+  // (optional) When set, the request fails with FAILED_PRECONDITION unless exactly this many
+  // Collectors match the filter. The count is taken after exclude_ids are removed, so it
+  // is the number of collectors the request acts on.
+  optional int32 expected_count = 4 [(buf.validate.field).int32.gte = 0];
+}
+
+// BulkUpdateCollectorsByFilterResponse is the response to a BulkUpdateCollectorsByFilterRequest.
+message BulkUpdateCollectorsByFilterResponse {
+  // The number of matching Collectors, including any the operations left unchanged.
+  int32 updated_count = 1;
+}
+
 // An Operation is a single operation to apply to a Collector's remote_attributes
 message Operation {
   enum OpType {
+    // buf:lint:ignore ENUM_VALUE_PREFIX
+    // buf:lint:ignore ENUM_ZERO_VALUE_SUFFIX
     UNKNOWN = 0;
+    // buf:lint:ignore ENUM_VALUE_PREFIX
     ADD = 1;
+    // buf:lint:ignore ENUM_VALUE_PREFIX
     REMOVE = 2;
+    // buf:lint:ignore ENUM_VALUE_PREFIX
     REPLACE = 3;
+    // buf:lint:ignore ENUM_VALUE_PREFIX
     MOVE = 4;
+    // buf:lint:ignore ENUM_VALUE_PREFIX
     COPY = 5;
   }
 
@@ -328,6 +410,7 @@ message Operation {
 
   // Old value to match against for a selective replace. For example, an oldValue of "bar" would
   // only replace a remote attribute if the current value is "bar".
+  // buf:lint:ignore FIELD_LOWER_SNAKE_CASE
   optional string oldValue = 5; // Old value for selective replace
 }
 
@@ -350,6 +433,39 @@ message BulkDeleteCollectorsRequest {
 // BulkDeleteCollectorsResponse is the response to a BulkDeleteCollectorsRequest. This message is
 // empty and the results of the delete are defined by the HTTP status code of the response.
 message BulkDeleteCollectorsResponse {
+}
+
+// BulkDeleteCollectorsByFilterRequest is a request to atomically delete every Collector matching a
+// filter. CountCollectors with the same filter previews the count. Matches are selected before the
+// delete runs: Collectors removed meanwhile are skipped, and ones changed meanwhile are still deleted.
+message BulkDeleteCollectorsByFilterRequest {
+  // When adding a field to ListCollectorsFilter, update this rule as well.
+  option (buf.validate.message).cel = {
+    id: "bulk_delete_collectors_by_filter_request.filter.empty",
+    message: "filter must set at least one of matchers, statuses, id, collector_type, or activity_states",
+    expression: "has(this.filter) && (this.filter.matchers.size() > 0 || this.filter.statuses.size() > 0 || this.filter.id != '' || this.filter.collector_type != 0 || this.filter.activity_states.size() > 0)"
+  };
+
+  // (required) Collectors matching this filter are deleted. At least one field must be non-empty.
+  ListCollectorsFilter filter = 1;
+
+  // (optional) Matching IDs to leave untouched.
+  repeated string exclude_ids = 2 [(buf.validate.field).cel = {
+    id: "bulk_delete_collectors_by_filter_request.exclude_ids.unique",
+    message: "duplicate exclude_ids provided",
+    expression: "this.unique()"
+  }];
+
+  // (optional) When set, the request fails with FAILED_PRECONDITION unless exactly this many
+  // Collectors match the filter. The count is taken after exclude_ids are removed, so it
+  // is the number of collectors the request acts on.
+  optional int32 expected_count = 3 [(buf.validate.field).int32.gte = 0];
+}
+
+// BulkDeleteCollectorsByFilterResponse is the response to a BulkDeleteCollectorsByFilterRequest.
+message BulkDeleteCollectorsByFilterResponse {
+  // The number of Collectors deleted.
+  int32 deleted_count = 1;
 }
 
 // DeleteCollectorResponse is the response to a DeleteCollectorRequest. This message is empty and
@@ -382,7 +498,15 @@ message Value {
 // It is used to register and update the collector's remote attributes, and to fetch the
 // collector's configuration.
 service CollectorService {
+  // PreviewConfig returns the configuration a collector would receive, without
+  // any of the side effects of a collector check-in. It is meant for the UI.
+  rpc PreviewConfig (PreviewConfigRequest) returns (PreviewConfigResponse) {
+    option idempotency_level = NO_SIDE_EFFECTS;
+  };
+
   // GetCollector returns information about the collector.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
   rpc GetCollector (GetCollectorRequest) returns (Collector);
 
   // ListCollectors returns a paginated list of collectors with optional matcher
@@ -394,16 +518,26 @@ service CollectorService {
   rpc CountCollectors (CountCollectorsRequest) returns (CountCollectorsResponse);
 
   // CreateCollector registers a new collector.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
   rpc CreateCollector (CreateCollectorRequest) returns (Collector);
 
   // UpdateCollector updates an existing collector.
+  // buf:lint:ignore RPC_RESPONSE_STANDARD_NAME
+  // buf:lint:ignore RPC_REQUEST_RESPONSE_UNIQUE
   rpc UpdateCollector (UpdateCollectorRequest) returns (Collector);
 
   // BulkUpdateCollectors updates multiple collectors.
   rpc BulkUpdateCollectors (BulkUpdateCollectorsRequest) returns (BulkUpdateCollectorsResponse);
 
+  // BulkUpdateCollectorsByFilter updates every collector matching a filter.
+  rpc BulkUpdateCollectorsByFilter (BulkUpdateCollectorsByFilterRequest) returns (BulkUpdateCollectorsByFilterResponse);
+
   // BulkDeleteCollectors deletes multiple collectors.
   rpc BulkDeleteCollectors (BulkDeleteCollectorsRequest) returns (BulkDeleteCollectorsResponse);
+
+  // BulkDeleteCollectorsByFilter deletes every collector matching a filter.
+  rpc BulkDeleteCollectorsByFilter (BulkDeleteCollectorsByFilterRequest) returns (BulkDeleteCollectorsByFilterResponse);
 
   // DeleteCollector deletes an existing collector.
   rpc DeleteCollector (DeleteCollectorRequest) returns (DeleteCollectorResponse);
